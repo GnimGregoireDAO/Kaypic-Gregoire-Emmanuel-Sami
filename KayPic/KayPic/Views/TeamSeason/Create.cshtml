@@ -1,0 +1,120 @@
+@using KayPic.Models
+@{
+    ViewData["Title"] = "Nouvelle Organisation";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-building"></i> Créer une Nouvelle Organisation
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <i class="bi bi-check-circle"></i> @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post">
+                        <!-- Type d'organisation -->
+                        <div class="mb-4">
+                            <label for="organizationType" class="form-label fw-bold">
+                                <i class="bi bi-tags"></i> Type d'Organisation *
+                            </label>
+                            <select class="form-select form-select-lg" 
+                                    id="organizationType" 
+                                    name="organizationType" 
+                                    required>
+                                <option value="">-- Sélectionnez un type --</option>
+                                <option value="@((int)OrganizationType.SportsClub)">
+                                    <i class="bi bi-trophy"></i> Club Sportif (Soccer, Basketball, Hockey, etc.)
+                                </option>
+                                <option value="@((int)OrganizationType.CommunityOrganization)">
+                                    <i class="bi bi-people-fill"></i> Organisation Communautaire (Centre communautaire, Association de quartier)
+                                </option>
+                                <option value="@((int)OrganizationType.RecreationalGroup)">
+                                    <i class="bi bi-tree"></i> Groupe de Loisirs (Club de lecture, Randonnée, etc.)
+                                </option>
+                                <option value="@((int)OrganizationType.Academy)">
+                                    <i class="bi bi-mortarboard"></i> Académie ou École (Danse, Musique, Arts martiaux, etc.)
+                                </option>
+                                <option value="@((int)OrganizationType.SocialClub)">
+                                    <i class="bi bi-chat-heart"></i> Club Social (Échecs, Jeux de société, etc.)
+                                </option>
+                                <option value="@((int)OrganizationType.CharityOrganization)">
+                                    <i class="bi bi-heart"></i> Organisation Caritative ou Bénévole
+                                </option>
+                                <option value="@((int)OrganizationType.Other)">
+                                    <i class="bi bi-three-dots"></i> Autre
+                                </option>
+                            </select>
+                            <small class="form-text text-muted">
+                                Choisissez le type qui correspond le mieux à votre organisation
+                            </small>
+                        </div>
+
+                        <!-- Nom de l'équipe -->
+                        <div class="mb-3">
+                            <label for="teamName" class="form-label fw-bold">
+                                <i class="bi bi-input-cursor-text"></i> Nom de l'Organisation/Équipe *
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="teamName" 
+                                   name="teamName" 
+                                   placeholder="Ex: Les Aigles U12, Club de Lecture Rosemont, Académie de Danse Métropolitaine"
+                                   required
+                                   maxlength="200">
+                            <small class="form-text text-muted">
+                                Un code de chat unique sera généré automatiquement.
+                            </small>
+                        </div>
+
+                        <!-- Description (optionnelle) -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Description (optionnel)
+                            </label>
+                            <textarea class="form-control" 
+                                      id="description" 
+                                      name="description" 
+                                      rows="4"
+                                      maxlength="1000"
+                                      placeholder="Décrivez votre organisation, ses objectifs, son histoire..."></textarea>
+                            <small class="form-text text-muted">
+                                Maximum 1000 caractères
+                            </small>
+                        </div>
+
+                        <!-- Informations -->
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note :</strong> 
+                            <ul class="mb-0 mt-2">
+                                <li>Une fois créée, vous serez automatiquement ajouté comme membre</li>
+                                <li>Vous pourrez ensuite ajouter d'autres membres (joueurs, parents, bénévoles, etc.)</li>
+                                <li>Seul vous pourrez voir et gérer cette organisation</li>
+                            </ul>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-plus-circle"></i> Créer l'Organisation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

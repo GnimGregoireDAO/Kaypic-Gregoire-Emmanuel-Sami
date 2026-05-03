@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KayPic</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/winter-effects.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/KayPic.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Accent Lines -->
+    <div class="accent-line accent-line-1"></div>
+    <div class="accent-line accent-line-2"></div>
+
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <aside class="border-end vh-100 p-3 text-light" style="width: 250px; background-color: #090F61; position: sticky; top: 0; z-index: 10;">
+            <!-- Logo KayPic -->
+            <div class="logo-container text-center mb-3 pt-2">
+                <img src="~/logo_kaypic.webp" alt="Logo KayPic" class="img-fluid" style="max-width: 110px;">
+            </div>
+            
+            <h2 class="text-center mb-4 pb-3 border-bottom border-secondary" style="font-size: 1.4rem; font-weight: 600; letter-spacing: 1px;">KayPic</h2>
+            
+            <ul class="nav flex-column">
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house-door"></i> Accueil
+                    </a>
+                </li>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" asp-controller="Dashboard" asp-action="Index">
+                            <i class="bi bi-speedometer2"></i> Mon Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" asp-controller="TeamSeason" asp-action="Index">
+                            <i class="bi bi-people"></i> Mes Équipes
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" asp-controller="Match" asp-action="Index">
+                            <i class="bi bi-calendar-event"></i> Matchs
+                        </a>
+                    </li>
+                }
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-light" asp-area="" asp-controller="News" asp-action="Index">
+                        <i class="bi bi-newspaper"></i> Actualités
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Privacy">
+                        <i class="bi bi-shield-lock"></i> Confidentialité
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    @Html.Partial("_LoginPartial")
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Contenu principal -->
+        <main class="flex-grow-1 p-4" style="position: relative; z-index: 1;">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted" style="position: fixed; z-index: 10; background-color: lightblue;">
+        <div class="container" style="text-align: center">
+            &copy; 2025 - KayPic - <a asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a>
+        </div>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoftsignalr/8.0.7/signalr.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/winter-snow.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    @await RenderSectionAsync("Styles", required: false)
+</body>
+</html>

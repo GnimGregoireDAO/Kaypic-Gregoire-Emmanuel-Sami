@@ -1,0 +1,93 @@
+/* 
+ * Emoji Support CSS - Version Optimisée
+ * Stack de polices système avec support emoji natif intégré
+ */
+
+:root {
+    /* Stack de polices optimisé pour un rendu emoji parfait sur tous les systèmes */
+    --system-font-stack: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    --emoji-font-stack: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', 'Android Emoji', 'EmojiSymbols';
+}
+
+/* Force le rendu optimal sur tous les navigateurs */
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Applique le support emoji natif à tous les éléments textuels */
+body,
+h1, h2, h3, h4, h5, h6,
+p, span, div, a, button,
+.card, .card-header, .card-title, .card-body,
+.badge, .alert, .btn,
+.nav-link, .dropdown-item,
+input, textarea, select {
+    font-variant-emoji: emoji;
+}
+
+/* Classe utilitaire pour forcer les emojis */
+.emoji,
+span.emoji,
+i.emoji {
+    font-family: var(--emoji-font-stack);
+    font-style: normal;
+    font-weight: normal;
+    display: inline-block;
+    text-decoration: none;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+/* Fix spécifique pour Windows - Force Segoe UI Emoji */
+@supports (-ms-ime-align: auto) {
+    * {
+        font-family: 'Segoe UI', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+    }
+}
+
+/* Fix spécifique pour macOS/iOS - Force Apple Color Emoji */
+@supports (-webkit-backdrop-filter: blur(1px)) and (not (-ms-ime-align: auto)) {
+    * {
+        font-family: -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', sans-serif;
+    }
+}
+
+/* Fix pour Linux - Force Noto Color Emoji */
+@media (pointer: fine) and (hover: hover) {
+    @supports not (-webkit-backdrop-filter: blur(1px)) and not (-ms-ime-align: auto) {
+        * {
+            font-family: 'Noto Sans', 'Noto Color Emoji', sans-serif;
+        }
+    }
+}
+
+/* Assure que les emojis restent visibles sur fond sombre */
+.bg-dark .emoji,
+.bg-primary .emoji,
+.text-white .emoji,
+.badge .emoji {
+    filter: none;
+    -webkit-filter: none;
+    opacity: 1;
+}
+
+/* Force les emojis à garder leur taille native */
+.emoji {
+    font-size: inherit;
+    white-space: nowrap;
+}
+
+/* Amélioration du rendu des emojis dans les inputs */
+input.emoji,
+textarea.emoji,
+.form-control {
+    font-family: var(--system-font-stack), var(--emoji-font-stack);
+}
+
+/* Support des emojis composés (drapeaux, familles, etc.) */
+.emoji-composed {
+    font-variation-settings: 'opsz' 48;
+    font-feature-settings: 'ccmp' 1;
+}

@@ -1,0 +1,113 @@
+@model KayPic.ViewModels.NewsViewModel
+@{
+    ViewData["Title"] = "Créer une nouvelle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header text-white" style="background-color: #090F61;">
+                    <h4 class="mb-0">
+                        <i class="bi bi-newspaper"></i> Créer une Nouvelle
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="news_ts_id" class="form-label"></label>
+                            <select asp-for="news_ts_id" class="form-select" asp-items="Model.TeamSeasons">
+                                <option value="">-- Sélectionnez une équipe --</option>
+                            </select>
+                            <span asp-validation-for="news_ts_id" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="news_title" class="form-label"></label>
+                            <input asp-for="news_title" class="form-control" placeholder="Ex: Victoire importante ce weekend!" />
+                            <span asp-validation-for="news_title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="news_body" class="form-label"></label>
+                            <textarea asp-for="news_body" class="form-control" rows="5" placeholder="Écrivez le contenu de votre nouvelle..."></textarea>
+                            <span asp-validation-for="news_body" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="news_media_category" class="form-label"></label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="news_media_category" value="T" id="mediaText" checked>
+                                <label class="form-check-label" for="mediaText">
+                                    <i class="bi bi-text-paragraph"></i> Texte seulement
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="news_media_category" value="I" id="mediaImage">
+                                <label class="form-check-label" for="mediaImage">
+                                    <i class="bi bi-image"></i> Image
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="news_media_category" value="V" id="mediaVideo">
+                                <label class="form-check-label" for="mediaVideo">
+                                    <i class="bi bi-camera-video"></i> Vidéo
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="news_url" class="form-label"></label>
+                            <input asp-for="news_url" class="form-control" type="url" placeholder="https://example.com/media" />
+                            <span asp-validation-for="news_url" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                Optionnel - Ajoutez un lien vers une image, vidéo ou autre média
+                            </small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="date_start" class="form-label"></label>
+                                <input asp-for="date_start" class="form-control" type="date" />
+                                <span asp-validation-for="date_start" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="date_end" class="form-label"></label>
+                                <input asp-for="date_end" class="form-control" type="date" />
+                                <span asp-validation-for="date_end" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note :</strong> La nouvelle sera visible uniquement entre la date de début et la date de fin.
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn text-white" style="background-color: #090F61;">
+                                <i class="bi bi-check-circle"></i> Publier
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

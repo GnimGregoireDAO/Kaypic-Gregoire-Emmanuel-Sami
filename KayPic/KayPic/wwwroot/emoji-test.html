@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Support Emoji - KayPic</title>
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/site.css">
+    <link rel="stylesheet" href="/css/emoji-support.css">
+    <style>
+        .emoji-test-box {
+            font-size: 2rem;
+            padding: 20px;
+            margin: 10px 0;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .emoji-success {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .emoji-warning {
+            border-color: #ffc107;
+            background-color: #fff3cd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">?? Test de Support des Emojis - KayPic</h1>
+        
+        <div class="alert alert-info">
+            <strong>?? Instructions :</strong> Si vous voyez des emojis en couleur dans les boîtes ci-dessous, 
+            le support emoji fonctionne correctement. Si vous voyez des carrés vides (?) ou des emojis en noir et blanc, 
+            consultez le fichier <code>EMOJI_SUPPORT_GUIDE.md</code>.
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5>?? Emojis du Dashboard</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="emoji-test-box">
+                            ?? Bienvenue
+                        </div>
+                        <div class="emoji-test-box">
+                            ?? Mes Équipes
+                        </div>
+                        <div class="emoji-test-box">
+                            ?? Événements
+                        </div>
+                        <div class="emoji-test-box">
+                            ? Prochains Matchs
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5>??? Emojis des Outils</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="emoji-test-box">
+                            ?? Aide & Support
+                        </div>
+                        <div class="emoji-test-box">
+                            ?? Actualités
+                        </div>
+                        <div class="emoji-test-box">
+                            ?? Actions Requises
+                        </div>
+                        <div class="emoji-test-box">
+                            ?? Notifications
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-warning">
+                <h5>?? Test Complet des Emojis</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Emoji</th>
+                            <th>Code Unicode</th>
+                            <th>Nom</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Personnes</td>
+                            <td class="emoji-test-box">?? ?? ???????????</td>
+                            <td>U+1F44B, U+1F464, U+1F468 U+200D U+1F469 U+200D U+1F467 U+200D U+1F466</td>
+                            <td>Salut, Profil, Famille</td>
+                        </tr>
+                        <tr>
+                            <td>Sport</td>
+                            <td class="emoji-test-box">?? ? ??</td>
+                            <td>U+1F3C3, U+26BD, U+1F3C6</td>
+                            <td>Joueur, Ballon, Trophée</td>
+                        </tr>
+                        <tr>
+                            <td>Interface</td>
+                            <td class="emoji-test-box">?? ?? ?? ??</td>
+                            <td>U+1F4C5, U+1F4A1, U+26A0, U+1F514</td>
+                            <td>Calendrier, Ampoule, Warning, Cloche</td>
+                        </tr>
+                        <tr>
+                            <td>Communication</td>
+                            <td class="emoji-test-box">?? ?? ?? ??</td>
+                            <td>U+1F4F0, U+1F4AC, U+2709, U+1F4E2</td>
+                            <td>Journal, Chat, Email, Annonce</td>
+                        </tr>
+                        <tr>
+                            <td>Outils</td>
+                            <td class="emoji-test-box">??? ?? ?? ?</td>
+                            <td>U+1F6E0, U+1F4CA, U+1F4B3, U+26A1</td>
+                            <td>Outils, Graphique, Carte, Rapide</td>
+                        </tr>
+                        <tr>
+                            <td>Statut</td>
+                            <td class="emoji-test-box">? ? ?? ??</td>
+                            <td>U+2705, U+274C, U+1F389, U+1F4DC</td>
+                            <td>Succès, Erreur, Fête, Scroll</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5>??? Informations Système</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Navigateur :</strong> <span id="browser"></span></p>
+                <p><strong>Système d'exploitation :</strong> <span id="os"></span></p>
+                <p><strong>Polices disponibles :</strong></p>
+                <ul id="fonts-list"></ul>
+            </div>
+        </div>
+
+        <div class="alert alert-success">
+            <h5>? Si tous les emojis s'affichent en couleur :</h5>
+            <p>Le support emoji fonctionne correctement ! Vous pouvez fermer cette page.</p>
+        </div>
+
+        <div class="alert alert-danger">
+            <h5>? Si vous voyez des carrés vides (?) :</h5>
+            <ol>
+                <li>Vérifiez que vous utilisez un navigateur moderne (Chrome 90+, Firefox 80+, Edge 90+)</li>
+                <li>Videz le cache du navigateur (Ctrl+Shift+Delete)</li>
+                <li>Consultez le guide <code>EMOJI_SUPPORT_GUIDE.md</code></li>
+                <li>Installez les polices emoji pour votre système (voir guide)</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Détection du navigateur
+        const ua = navigator.userAgent;
+        let browserName = "Inconnu";
+        if (ua.indexOf("Firefox") > -1) browserName = "Mozilla Firefox";
+        else if (ua.indexOf("Edg") > -1) browserName = "Microsoft Edge";
+        else if (ua.indexOf("Chrome") > -1) browserName = "Google Chrome";
+        else if (ua.indexOf("Safari") > -1) browserName = "Apple Safari";
+        
+        document.getElementById("browser").textContent = browserName;
+
+        // Détection OS
+        let osName = "Inconnu";
+        if (ua.indexOf("Win") > -1) osName = "Windows";
+        else if (ua.indexOf("Mac") > -1) osName = "macOS";
+        else if (ua.indexOf("Linux") > -1) osName = "Linux";
+        else if (ua.indexOf("Android") > -1) osName = "Android";
+        else if (ua.indexOf("iOS") > -1) osName = "iOS";
+        
+        document.getElementById("os").textContent = osName;
+
+        // Liste des polices emoji
+        const emojiFonts = [
+            "Segoe UI Emoji",
+            "Segoe UI Symbol",
+            "Apple Color Emoji",
+            "Noto Color Emoji",
+            "Android Emoji",
+            "EmojiSymbols"
+        ];
+
+        const fontsList = document.getElementById("fonts-list");
+        emojiFonts.forEach(font => {
+            const li = document.createElement("li");
+            // Test simple de disponibilité de police
+            const testFont = new FontFace(font, 'local("' + font + '")');
+            testFont.load().then(() => {
+                li.innerHTML = `<span class="badge bg-success">?</span> ${font}`;
+            }).catch(() => {
+                li.innerHTML = `<span class="badge bg-danger">?</span> ${font}`;
+            });
+            fontsList.appendChild(li);
+        });
+    </script>
+</body>
+</html>

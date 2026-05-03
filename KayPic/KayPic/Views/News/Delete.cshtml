@@ -1,0 +1,66 @@
+@model KayPic.Models.News
+@{
+    ViewData["Title"] = "Supprimer une nouvelle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-trash"></i> Supprimer une Nouvelle
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Attention !</strong> Êtes-vous sûr de vouloir supprimer cette nouvelle ?
+                    </div>
+
+                    <dl class="row">
+                        <dt class="col-sm-3">Équipe</dt>
+                        <dd class="col-sm-9">@Model.news_ts?.ts_name</dd>
+
+                        <dt class="col-sm-3">Titre</dt>
+                        <dd class="col-sm-9">@Model.news_title</dd>
+
+                        <dt class="col-sm-3">Corps</dt>
+                        <dd class="col-sm-9">@Model.news_body</dd>
+
+                        <dt class="col-sm-3">Auteur</dt>
+                        <dd class="col-sm-9">@Model.author_mp?.mp_fname @Model.author_mp?.mp_lname</dd>
+
+                        <dt class="col-sm-3">Date de publication</dt>
+                        <dd class="col-sm-9">@Model.date_posted.ToString("dd MMMM yyyy à HH:mm")</dd>
+
+                        <dt class="col-sm-3">Période d'affichage</dt>
+                        <dd class="col-sm-9">
+                            Du @Model.date_start.ToString("dd MMMM yyyy") au @Model.date_end.ToString("dd MMMM yyyy")
+                        </dd>
+
+                        @if (!string.IsNullOrEmpty(Model.news_url))
+                        {
+                            <dt class="col-sm-3">URL média</dt>
+                            <dd class="col-sm-9">
+                                <a href="@Model.news_url" target="_blank">@Model.news_url</a>
+                            </dd>
+                        }
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="news_id" />
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Confirmer la suppression
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

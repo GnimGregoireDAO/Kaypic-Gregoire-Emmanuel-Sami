@@ -1,0 +1,228 @@
+@model KayPic.Controllers.PlayerDashboardViewModel
+@{
+    ViewData["Title"] = "Mon Dashboard - Joueur";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- En-tête de bienvenue -->
+        <div class="col-12 mb-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h1 class="mb-0"><i class="bi bi-hand-wave-fill"></i> Bienvenue, @Model.Persona.FirstName !</h1>
+                    <p class="mb-0">Profil joueur - Voici un aperçu de vos activités</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Colonne gauche - Informations principales -->
+        <div class="col-lg-8">
+            <!-- Mes équipes -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-people-fill"></i> Mes Équipes</h5>
+                        <a asp-controller="TeamSeason" asp-action="Index" class="btn btn-light btn-sm">
+                            <i class="bi bi-list-ul"></i> Voir tout
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Teams.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var team in Model.Teams)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">@team.ts_name</h6>
+                                        <small class="badge bg-success">Actif</small>
+                                    </div>
+                                    <p class="mb-1 text-muted">Saison en cours</p>
+                                    <div class="d-flex gap-2 mt-2">
+                                        <small class="text-muted">Chat: @team.ts_chat_key</small>
+                                        <a asp-controller="TeamSeason" asp-action="Chat" asp-route-id="@team.ts_id" class="btn btn-sm btn-success ms-auto">
+                                            <i class="bi bi-chat-dots"></i> Accéder au chat
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle"></i> Vous n'êtes inscrit à aucune équipe pour le moment.
+                            <a asp-controller="TeamSeason" asp-action="Index" class="alert-link">Voir les équipes disponibles</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Prochains matchs -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-trophy-fill"></i> Prochains Matchs</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.UpcomingMatches.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Domicile</th>
+                                        <th>Visiteur</th>
+                                        <th>Lieu</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var match in Model.UpcomingMatches)
+                                    {
+                                        <tr>
+                                            <td>@match.match_date.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td><strong>@match.HomeTeam.ts_name</strong></td>
+                                            <td>@match.AwayTeam.ts_name</td>
+                                            <td>@(string.IsNullOrEmpty(match.location) ? "Non spécifié" : match.location)</td>
+                                            <td>
+                                                <a asp-controller="Match" asp-action="Details" asp-route-id="@match.match_id" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i> Voir
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-calendar-x"></i> Aucun match prévu pour le moment.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Actualités -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-newspaper"></i> Actualités</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentNews.Any())
+                    {
+                        @foreach (var news in Model.RecentNews)
+                        {
+                            <div class="mb-3 pb-3 border-bottom">
+                                <h6>@news.news_title</h6>
+                                <p class="text-muted mb-1">@news.news_body</p>
+                                <small class="text-muted">
+                                    Publié le @news.date_posted.ToString("dd/MM/yyyy")
+                                </small>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Aucune actualité récente.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne droite - Statistiques et actions rapides -->
+        <div class="col-lg-4">
+            <!-- Profil joueur -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-circle"></i> Mon Profil</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Nom complet:</strong> @Model.Persona.FirstName @Model.Persona.LastName</p>
+                    <p><strong>Email:</strong> @Model.Persona.Email</p>
+                    @if (Model.Persona.DateOfBirth.HasValue)
+                    {
+                        <p><strong>Date de naissance:</strong> @Model.Persona.DateOfBirth.Value.ToString("dd/MM/yyyy")</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Persona.PhoneNumber))
+                    {
+                        <p><strong>Téléphone:</strong> @Model.Persona.PhoneNumber</p>
+                    }
+                    <a asp-area="Identity" asp-page="/Account/Manage/Index" class="btn btn-primary btn-sm w-100">
+                        Modifier mon profil
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tuteur légal (si renseigné) -->
+            @if (!string.IsNullOrEmpty(Model.Player.player_guardian_fname))
+            {
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-people-fill"></i> Tuteur Légal</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Nom:</strong> @Model.Player.player_guardian_fname @Model.Player.player_guardian_lname</p>
+                        @if (!string.IsNullOrEmpty(Model.Player.player_guardian_email))
+                        {
+                            <p><strong>Email:</strong> @Model.Player.player_guardian_email</p>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Actions rapides -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge-fill"></i> Actions Rapides</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="#" class="btn btn-outline-primary">
+                            <i class="bi bi-people"></i> Rejoindre une équipe
+                        </a>
+                        <a href="#" class="btn btn-outline-success">
+                            <i class="bi bi-calendar-event"></i> Voir le calendrier
+                        </a>
+                        <a href="#" class="btn btn-outline-info">
+                            <i class="bi bi-chat"></i> Messagerie équipe
+                        </a>
+                        <a href="#" class="btn btn-outline-warning">
+                            <i class="bi bi-trophy"></i> Mes statistiques
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact d'urgence -->
+            @if (!string.IsNullOrEmpty(Model.Persona.EmergencyContactName))
+            {
+                <div class="card mb-4 border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h6 class="mb-0"><i class="bi bi-exclamation-triangle-fill"></i> Contact d'Urgence</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>@Model.Persona.EmergencyContactName</strong></p>
+                        @if (!string.IsNullOrEmpty(Model.Persona.EmergencyContactPhone))
+                        {
+                            <p class="mb-0"><i class="bi bi-telephone-fill"></i> @Model.Persona.EmergencyContactPhone</p>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card-header h5, .card-header h6 {
+            margin-bottom: 0;
+        }
+    </style>
+}

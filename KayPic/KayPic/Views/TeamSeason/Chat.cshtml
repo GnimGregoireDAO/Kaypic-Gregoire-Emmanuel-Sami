@@ -1,0 +1,336 @@
+@model KayPic.Models.TeamSeason
+@{
+    ViewData["Title"] = "Chat - " + Model.ts_name;
+    var currentUser = ViewBag.CurrentUser as KayPic.Models.Persona;
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-chat-dots"></i> Chat: @Model.ts_name
+                        </h4>
+                        <div>
+                            <span class="badge bg-light text-dark">Clé: @Model.ts_chat_key</span>
+                            <a asp-action="Members" asp-route-id="@Model.ts_id" class="btn btn-light btn-sm ms-2">
+                                <i class="bi bi-people"></i> Gérer membres
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body" style="height: 500px; overflow-y: auto; background-color: #f5f5f5;" id="chatBox">
+                    <!-- Les messages apparaîtront ici -->
+                    <div class="alert alert-info text-center mt-5">
+                        <i class="bi bi-info-circle" style="font-size: 3rem;"></i>
+                        <h5 class="mt-3">Bienvenue dans le chat de l'équipe !</h5>
+                        <p class="mb-2"><strong>Connectez-vous pour commencer à discuter</strong></p>
+                        <hr>
+                        <p class="mb-1"><small><i class="bi bi-lightbulb-fill text-warning"></i> <strong>Pourquoi se connecter ?</strong></small></p>
+                        <p class="text-muted small">
+                            Le chat utilise une connexion WebSocket en temps réel. 
+                            Cliquez sur "Se connecter" pour établir une connexion active avec le serveur 
+                            et voir qui est en ligne.
+                        </p>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="row g-2 mb-2">
+                        <div class="col">
+                            <input type="text" 
+                                   id="messageInput" 
+                                   class="form-control" 
+                                   placeholder="Tapez votre message..."
+                                   disabled>
+                        </div>
+                        <div class="col-auto">
+                            <button id="sendButton" class="btn btn-success" disabled>
+                                <i class="bi bi-send"></i> Envoyer
+                            </button>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <button id="connectButton" class="btn btn-primary btn-sm">
+                                <i class="bi bi-plug"></i> Se connecter au chat
+                            </button>
+                            <button id="disconnectButton" class="btn btn-danger btn-sm" style="display: none;">
+                                <i class="bi bi-x-circle"></i> Se déconnecter
+                            </button>
+                            <button id="getMembersButton" class="btn btn-info btn-sm" style="display: none;">
+                                <i class="bi bi-people"></i> Voir les membres
+                            </button>
+                        </div>
+                        <div>
+                            <span id="statusText" class="badge bg-secondary">
+                                <i class="bi bi-circle-fill"></i> Hors ligne
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aide contextuelle -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6><i class="bi bi-question-circle"></i> Comment utiliser le chat ?</h6>
+                    <ol class="mb-0 small">
+                        <li><strong>Cliquez sur "Se connecter"</strong> - Établit une connexion WebSocket en temps réel</li>
+                        <li><strong>Attendez la confirmation</strong> - Vous verrez "Connecté ?" quand c'est prêt</li>
+                        <li><strong>Tapez votre message</strong> - Le champ de saisie devient actif</li>
+                        <li><strong>Appuyez sur Enter ou cliquez Envoyer</strong> - Votre message est envoyé instantanément</li>
+                        <li><strong>Les autres membres connectés</strong> - Recevront votre message en temps réel</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+<script>
+    // Configuration
+    const chatKey = '@Model.ts_chat_key';
+    const userName = '@currentUser.FirstName @currentUser.LastName';
+    const userEmail = '@currentUser.Email';
+
+    // Éléments DOM
+    const chatBox = document.getElementById('chatBox');
+    const messageInput = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+    const connectButton = document.getElementById('connectButton');
+    const disconnectButton = document.getElementById('disconnectButton');
+    const getMembersButton = document.getElementById('getMembersButton');
+    const statusText = document.getElementById('statusText');
+
+    // Connexion SignalR
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .withAutomaticReconnect()
+        .build();
+
+    // Fonction pour afficher un message dans le chat
+    function displayMessage(sender, message, isMe = false, sentAt = null) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `mb-3 ${isMe ? 'text-end' : ''}`;
+        
+        const bubble = document.createElement('div');
+        bubble.className = `d-inline-block p-2 rounded ${isMe ? 'bg-primary text-white' : 'bg-white border'}`;
+        bubble.style.maxWidth = '70%';
+        
+        const senderText = document.createElement('strong');
+        senderText.textContent = sender;
+        senderText.className = 'd-block mb-1';
+        
+        const messageText = document.createElement('p');
+        messageText.className = 'mb-1';
+        messageText.textContent = message;
+        
+        const timeText = document.createElement('small');
+        timeText.className = `d-block ${isMe ? 'text-white-50' : 'text-muted'}`;
+        
+        // Formatter la date et l'heure
+        let displayTime;
+        if (sentAt) {
+            const msgDate = new Date(sentAt);
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            // Si c'est aujourd'hui, afficher juste l'heure
+            if (msgDate.toDateString() === today.toDateString()) {
+                displayTime = msgDate.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+            }
+            // Si c'est hier
+            else if (msgDate.toDateString() === yesterday.toDateString()) {
+                displayTime = 'Hier ' + msgDate.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+            }
+            // Sinon afficher la date complète
+            else {
+                displayTime = msgDate.toLocaleDateString('fr-CA', { 
+                    day: '2-digit', 
+                    month: '2-digit', 
+                    year: 'numeric' 
+                }) + ' ' + msgDate.toLocaleTimeString('fr-CA', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+            }
+        } else {
+            // Pour les nouveaux messages (temps réel)
+            displayTime = new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        timeText.textContent = displayTime;
+        
+        bubble.appendChild(senderText);
+        bubble.appendChild(messageText);
+        bubble.appendChild(timeText);
+        
+        messageDiv.appendChild(bubble);
+        chatBox.appendChild(messageDiv);
+        
+        // Scroll automatique vers le bas
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Fonction pour afficher une notification système
+    function displayNotification(message, type = 'info') {
+        const notifDiv = document.createElement('div');
+        notifDiv.className = `alert alert-${type} text-center mb-3`;
+        notifDiv.innerHTML = `<i class="bi bi-info-circle"></i> ${message}`;
+        chatBox.appendChild(notifDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Recevoir des messages
+    connection.on("ReceiveMessage", function (message) {
+        console.log("Message reçu brut:", message);
+        
+        // Parser le message : "Nom : Contenu|||DateISO" ou "Nom : Contenu"
+        let sentAt = null;
+        let messageContent = message;
+        
+        // Vérifier s'il y a une date (historique)
+        if (message.includes('|||')) {
+            const parts = message.split('|||');
+            messageContent = parts[0];
+            sentAt = parts[1]; // Date au format ISO
+            console.log("Date trouvée:", sentAt);
+        } else {
+            console.log("Pas de date dans le message");
+        }
+        
+        // Parser le message pour extraire l'expéditeur et le contenu
+        const messageParts = messageContent.split(' : ');
+        if (messageParts.length >= 2) {
+            const sender = messageParts[0];
+            const content = messageParts.slice(1).join(' : ');
+            
+            // Comparer le nom de l'expéditeur avec le nom actuel de l'utilisateur
+            const isMe = sender === userName;
+            console.log("Affichage message - Sender:", sender, "IsMe:", isMe, "SentAt:", sentAt);
+            displayMessage(sender, content, isMe, sentAt);
+        } else {
+            displayNotification(messageContent, 'secondary');
+        }
+    });
+
+    // Recevoir des notifications
+    connection.on("Notify", function (message) {
+        console.log("Notification:", message);
+        displayNotification(message, 'info');
+    });
+
+    // Gestion de la reconnexion automatique
+    connection.onreconnecting(() => {
+        statusText.innerHTML = '<i class="bi bi-arrow-repeat"></i> Reconnexion...';
+        statusText.className = 'badge bg-warning';
+    });
+
+    connection.onreconnected(() => {
+        statusText.innerHTML = '<i class="bi bi-check-circle-fill"></i> Connecté ?';
+        statusText.className = 'badge bg-success';
+        connection.invoke("AddUserToGroup", chatKey);
+    });
+
+    connection.onclose(() => {
+        statusText.innerHTML = '<i class="bi bi-circle-fill"></i> Hors ligne';
+        statusText.className = 'badge bg-secondary';
+        messageInput.disabled = true;
+        sendButton.disabled = true;
+    });
+
+    // Bouton de connexion
+    connectButton.addEventListener('click', async function() {
+        try {
+            connectButton.disabled = true;
+            statusText.innerHTML = '<i class="bi bi-arrow-repeat"></i> Connexion...';
+            statusText.className = 'badge bg-warning';
+
+            await connection.start();
+            console.log("Connecté à SignalR");
+            
+            // Rejoindre le groupe de l'équipe
+            await connection.invoke("AddUserToGroup", chatKey);
+            
+            // Vider le message de bienvenue et charger l'historique
+            chatBox.innerHTML = '';
+            displayNotification(`<i class="bi bi-file-text"></i> Chargement de l'historique...`, 'info');
+            await connection.invoke("LoadMessageHistory", chatKey);
+            
+            // Mettre à jour l'interface
+            connectButton.style.display = 'none';
+            disconnectButton.style.display = 'inline-block';
+            getMembersButton.style.display = 'inline-block';
+            messageInput.disabled = false;
+            sendButton.disabled = false;
+            statusText.innerHTML = '<i class="bi bi-check-circle-fill"></i> Connecté ?';
+            statusText.className = 'badge bg-success';
+            
+            displayNotification(`<i class="bi bi-balloon-fill"></i> Vous êtes connecté au chat`, 'success');
+            
+        } catch (err) {
+            console.error("Erreur de connexion:", err);
+            statusText.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> Erreur';
+            statusText.className = 'badge bg-danger';
+            connectButton.disabled = false;
+            displayNotification(`<i class="bi bi-x-circle-fill"></i> Erreur de connexion: ${err.message}`, 'danger');
+        }
+    });
+
+    // Bouton de déconnexion
+    disconnectButton.addEventListener('click', async function() {
+        try {
+            await connection.invoke("RemoveUserFromGroup", chatKey);
+            await connection.stop();
+            
+            connectButton.style.display = 'inline-block';
+            disconnectButton.style.display = 'none';
+            getMembersButton.style.display = 'none';
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+            statusText.innerHTML = '<i class="bi bi-circle-fill"></i> Hors ligne';
+            statusText.className = 'badge bg-secondary';
+            
+        } catch (err) {
+            console.error("Erreur de déconnexion:", err);
+        }
+    });
+
+    // Bouton voir les membres
+    getMembersButton.addEventListener('click', async function() {
+        try {
+            await connection.invoke("GetGroupMembers", chatKey);
+        } catch (err) {
+            console.error("Erreur récupération membres:", err);
+        }
+    });
+
+    // Envoyer un message
+    sendButton.addEventListener('click', async function() {
+        const message = messageInput.value.trim();
+        if (message === '') return;
+        
+        try {
+            const fullMessage = `${userName} : ${message}`;
+            await connection.invoke("SendToGroup", chatKey, fullMessage);
+            messageInput.value = '';
+            messageInput.focus();
+        } catch (err) {
+            console.error("Erreur d'envoi:", err);
+            displayNotification(`<i class="bi bi-exclamation-triangle-fill"></i> Erreur lors de l'envoi du message`, 'danger');
+        }
+    });
+
+    // Envoyer avec Enter
+    messageInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendButton.click();
+        }
+    });
+</script>
+}

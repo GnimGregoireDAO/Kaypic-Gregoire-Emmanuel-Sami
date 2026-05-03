@@ -1,0 +1,309 @@
+@model KayPic.Controllers.ParentDashboardViewModel
+@{
+    ViewData["Title"] = "Mon Dashboard - Parent";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- En-tête de bienvenue -->
+        <div class="col-12 mb-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h1 class="mb-0"><i class="bi bi-hand-wave-fill"></i> Bienvenue, @Model.Persona.FirstName !</h1>
+                    <p class="mb-0">Espace parent - Suivez les activités de vos enfants</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Colonne gauche - Informations principales -->
+        <div class="col-lg-8">
+            <!-- Mes enfants inscrits -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-people-fill"></i> Mes Enfants</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Children.Any())
+                    {
+                        <div class="row">
+                            @foreach (var child in Model.Children)
+                            {
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-primary">
+                                        <div class="card-body">
+                                            <h6 class="card-title">@child.player_fname @child.player_lname</h6>
+                                            <p class="card-text">
+                                                <small class="text-muted">Email: @child.player_email</small>
+                                            </p>
+                                            <div class="d-flex gap-2">
+                                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-calendar"></i> Calendrier
+                                                </a>
+                                                <a href="#" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-people"></i> Équipe
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <button class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-circle"></i> Ajouter un enfant
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Vous n'avez pas encore enregistré d'enfants.
+                            <a href="#" class="alert-link">Ajouter un enfant</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Événements à venir -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-calendar-event-fill"></i> Événements à Venir</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.UpcomingEvents.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var evt in Model.UpcomingEvents)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">@evt.Title</h6>
+                                        <small>@evt.DateTime.ToString("dd/MM HH:mm")</small>
+                                    </div>
+                                    <p class="mb-1">@evt.Description</p>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-calendar-x"></i> Aucun événement prévu pour le moment.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Paiements et factures -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-credit-card-fill"></i> Paiements et Factures</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> <strong>Attention:</strong> 1 facture en attente de paiement
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Montant</th>
+                                    <th>Statut</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>01/12/2024</td>
+                                    <td>Inscription saison hiver</td>
+                                    <td>250.00 $</td>
+                                    <td><span class="badge bg-warning">En attente</span></td>
+                                    <td><a href="#" class="btn btn-sm btn-primary">Payer</a></td>
+                                </tr>
+                                <tr>
+                                    <td>15/09/2024</td>
+                                    <td>Uniforme équipe</td>
+                                    <td>75.00 $</td>
+                                    <td><span class="badge bg-success">Payé</span></td>
+                                    <td><a href="#" class="btn btn-sm btn-outline-secondary">Reçu</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actualités -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-newspaper"></i> Actualités</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentNews.Any())
+                    {
+                        @foreach (var news in Model.RecentNews)
+                        {
+                            <div class="mb-3 pb-3 border-bottom">
+                                <h6>@news.news_title</h6>
+                                <p class="text-muted mb-1">@news.news_body</p>
+                                <small class="text-muted">
+                                    Publié le @news.date_posted.ToString("dd/MM/yyyy")
+                                </small>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Aucune actualité récente.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne droite - Profil et actions rapides -->
+        <div class="col-lg-4">
+            <!-- Profil parent -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-circle"></i> Mon Profil</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Nom complet:</strong> @Model.Persona.FirstName @Model.Persona.LastName</p>
+                    <p><strong>Email:</strong> @Model.Persona.Email</p>
+                    @if (!string.IsNullOrEmpty(Model.Persona.PhoneNumber))
+                    {
+                        <p><strong>Téléphone:</strong> @Model.Persona.PhoneNumber</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Persona.Address))
+                    {
+                        <p><strong>Adresse:</strong> @Model.Persona.Address, @Model.Persona.City @Model.Persona.PostalCode</p>
+                    }
+                    <a asp-area="Identity" asp-page="/Account/Manage/Index" class="btn btn-primary btn-sm w-100">
+                        Modifier mon profil
+                    </a>
+                </div>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge-fill"></i> Actions Rapides</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="#" class="btn btn-outline-primary">
+                            <i class="bi bi-person-plus"></i> Inscrire un enfant
+                        </a>
+                        <a href="#" class="btn btn-outline-success">
+                            <i class="bi bi-calendar-check"></i> Confirmer présences
+                        </a>
+                        <a href="#" class="btn btn-outline-info">
+                            <i class="bi bi-file-earmark-text"></i> Formulaires médicaux
+                        </a>
+                        <a href="#" class="btn btn-outline-warning">
+                            <i class="bi bi-credit-card"></i> Paiements
+                        </a>
+                        <a href="#" class="btn btn-outline-secondary">
+                            <i class="bi bi-chat-dots"></i> Contacter l'entraîneur
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rappels importants -->
+            <div class="card mb-4 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="bi bi-exclamation-triangle-fill"></i> Rappels Importants</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-exclamation-circle text-warning"></i>
+                            Match samedi 15h - Confirmer présence
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-exclamation-circle text-danger"></i>
+                            Paiement à effectuer avant le 20/12
+                        </li>
+                        <li class="mb-0">
+                            <i class="bi bi-info-circle text-info"></i>
+                            Formulaire médical à renouveler
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Calendrier du mois -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="bi bi-calendar3"></i> Ce Mois-ci</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge bg-primary">3 matchs</span>
+                        <span class="badge bg-success">2 entraînements</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="badge bg-info">1 tournoi</span>
+                        <span class="badge bg-warning">1 paiement</span>
+                    </div>
+                    <a href="#" class="btn btn-outline-secondary btn-sm w-100 mt-3">
+                        Voir calendrier complet
+                    </a>
+                </div>
+            </div>
+
+            <!-- Équipes suivies -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-people-fill"></i> Équipes Suivies</h5>
+                        <a asp-controller="TeamSeason" asp-action="Index" class="btn btn-light btn-sm">
+                            <i class="bi bi-list-ul"></i> Voir tout
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Teams.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var team in Model.Teams)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">@team.ts_name</h6>
+                                        <small class="badge bg-success">Actif</small>
+                                    </div>
+                                    <p class="mb-1 text-muted">Saison en cours</p>
+                                    <div class="d-flex gap-2 mt-2">
+                                        <small class="text-muted">Chat: @team.ts_chat_key</small>
+                                        <a asp-controller="TeamSeason" asp-action="Chat" asp-route-id="@team.ts_id" class="btn btn-sm btn-success ms-auto">
+                                            <i class="bi bi-chat-dots"></i> Accéder au chat
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle"></i> Vous ne suivez aucune équipe pour le moment.
+                            <a asp-controller="TeamSeason" asp-action="Index" class="alert-link">Voir les équipes disponibles</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card-header h5, .card-header h6 {
+            margin-bottom: 0;
+        }
+    </style>
+}

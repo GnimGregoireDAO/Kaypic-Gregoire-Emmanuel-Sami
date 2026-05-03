@@ -1,0 +1,125 @@
+@model IEnumerable<KayPic.Models.News>
+@inject Microsoft.AspNetCore.Identity.UserManager<KayPic.Models.Persona> UserManager
+@{
+    ViewData["Title"] = "Nouvelles";
+    var user = await UserManager.GetUserAsync(User);
+    var isTeamManager = user?.Category == KayPic.Models.PersonaCategory.teammanager;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 style="color: #090F61;">Nouvelles</h2>
+            <p class="lead mb-0">Consultez les dernières actualités et annonces importantes de votre organisation.</p>
+        </div>
+        @if (User.Identity?.IsAuthenticated == true && isTeamManager)
+        {
+            <a asp-action="Create" class="btn text-white" style="background-color: #090F61;">
+                <i class="bi bi-plus-circle"></i> Créer une nouvelle
+            </a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            <i class="bi bi-info-circle me-2"></i>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span>Aucune nouvelle disponible pour le moment. Vous n'appartenez peut-être à aucune équipe ou il n'y a pas de nouvelles actives pour vos équipes.</span>
+            }
+            else
+            {
+                <span>Veuillez vous connecter pour voir les nouvelles de vos équipes.</span>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var news in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">@news.news_title</h5>
+                                @if (news.news_media_category != '\0')
+                                {
+                                    @switch (news.news_media_category)
+                                    {
+                                        case 'I':
+                                            <span class="badge bg-info">Image</span>
+                                            break;
+                                        case 'V':
+                                            <span class="badge bg-primary">Vidéo</span>
+                                            break;
+                                        case 'D':
+                                            <span class="badge bg-secondary">Document</span>
+                                            break;
+                                        case 'L':
+                                            <span class="badge bg-success">Lien</span>
+                                            break;
+                                    }
+                                }
+                            </div>
+                            
+                            <div class="mb-2">
+                                <span class="badge" style="background-color: #090F61;">
+                                    <i class="bi bi-people-fill me-1"></i>@(news.news_ts?.ts_name ?? "Équipe inconnue")
+                                </span>
+                            </div>
+
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-calendar-event me-1"></i>
+                                @news.date_posted.ToString("dd MMMM yyyy")
+                                @if (news.author_mp != null)
+                                {
+                                    <span class="ms-2">
+                                        <i class="bi bi-person-fill me-1"></i>
+                                        @news.author_mp.mp_fname @news.author_mp.mp_lname
+                                    </span>
+                                }
+                            </p>
+
+                            <p class="card-text">
+                                @news.news_body
+                            </p>
+
+                            <div class="d-flex gap-2 flex-wrap align-items-center">
+                                @if (!string.IsNullOrEmpty(news.news_url))
+                                {
+                                    <a href="@news.news_url" target="_blank" class="btn btn-sm" style="background-color: #090F61; color: white;">
+                                        <i class="bi bi-link-45deg me-1"></i>Voir le lien
+                                    </a>
+                                }
+                                
+                                @if (User.Identity?.IsAuthenticated == true && user != null)
+                                {
+                                    var isAuthor = news.author_mp?.mp_email == user.Email;
+                                    if (isAuthor || isTeamManager)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@news.news_id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i> Modifier
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@news.news_id" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Supprimer
+                                        </a>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

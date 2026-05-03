@@ -1,0 +1,110 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Connexion";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0 text-center"><i class="bi bi-box-arrow-in-right"></i> @ViewData["Title"]</h1>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Formulaire de connexion local -->
+                        <div class="col-md-6 border-end">
+                            <section>
+                                <form id="account" method="post">
+                                    <h2 class="h5 mb-3"><i class="bi bi-person-circle"></i> Compte local</h2>
+                                    <hr />
+                                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                                    
+                                    <div class="form-floating mb-3">
+                                        <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nom@exemple.com" />
+                                        <label asp-for="Input.Email" class="form-label"><i class="bi bi-envelope"></i> Courriel</label>
+                                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                                    </div>
+                                    
+                                    <div class="form-floating mb-3">
+                                        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Mot de passe" />
+                                        <label asp-for="Input.Password" class="form-label"><i class="bi bi-lock"></i> Mot de passe</label>
+                                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+                                    </div>
+                                    
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" asp-for="Input.RememberMe" />
+                                        <label asp-for="Input.RememberMe" class="form-check-label">
+                                            Se souvenir de moi
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="d-grid mb-3">
+                                        <button id="login-submit" type="submit" class="btn btn-primary btn-lg">
+                                            <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <p class="mb-2">
+                                            <a id="forgot-password" asp-page="./ForgotPassword" class="text-decoration-none">
+                                                <i class="bi bi-key"></i> Mot de passe oublié ?
+                                            </a>
+                                        </p>
+                                        <p class="mb-2">
+                                            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-decoration-none">
+                                                <i class="bi bi-person-plus"></i> Créer un nouveau compte
+                                            </a>
+                                        </p>
+                                        <p class="mb-0">
+                                            <a id="resend-confirmation" asp-page="./ResendEmailConfirmation" class="text-decoration-none">
+                                                <i class="bi bi-envelope-check"></i> Renvoyer la confirmation par courriel
+                                            </a>
+                                        </p>
+                                    </div>
+                                </form>
+                            </section>
+                        </div>
+                        
+                        <!-- Connexion externe (Google) -->
+                        <div class="col-md-6">
+                            <section>
+                                <h2 class="h5 mb-3"><i class="bi bi-globe"></i> Connexion externe</h2>
+                                <hr />
+                                @{
+                                    if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                                    {
+                                        <div class="alert alert-info">
+                                            <i class="bi bi-info-circle"></i> 
+                                            Aucun service d'authentification externe n'est configuré.
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="mb-3">Utilisez un service externe pour vous connecter rapidement.</p>
+                                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                                            <div class="d-grid gap-2">
+                                                @foreach (var provider in Model.ExternalLogins!)
+                                                {
+                                                    <button type="submit" class="btn btn-outline-danger btn-lg" name="provider" value="@provider.Name" title="Se connecter avec @provider.DisplayName">
+                                                        <i class="bi bi-google"></i> Se connecter avec @provider.DisplayName
+                                                    </button>
+                                                }
+                                            </div>
+                                        </form>
+                                    }
+                                }
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

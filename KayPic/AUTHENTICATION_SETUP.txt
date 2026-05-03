@@ -1,0 +1,265 @@
+# Configuration OAuth Google - Guide d'implémentation
+
+## ? Fonctionnalités implémentées
+
+### 1. ? Confirmation par email
+- RequireConfirmedAccount = true
+- RequireConfirmedEmail = true
+- Auto-login après confirmation
+- Page de confirmation améliorée avec Bootstrap
+
+### 2. ? Authentification à 2 facteurs (2FA)
+- Support complet de Google Authenticator / Microsoft Authenticator
+- Codes de récupération (10 codes générés)
+- Gestion dans le profil utilisateur
+- Lockout après 5 tentatives échouées
+
+### 3. ? Authentification Google OAuth
+- Package Microsoft.AspNetCore.Authentication.Google 9.0.0 installé
+- Configuration dans Program.cs
+- Boutons Google sur pages Login et Register
+- CallbackPath configuré
+
+---
+
+## ?? Étapes pour activer Google OAuth
+
+### **Étape 1 : Créer un projet Google Cloud**
+
+1. Allez sur [Google Cloud Console](https://console.cloud.google.com/)
+2. Créez un nouveau projet ou sélectionnez un projet existant
+3. Nom du projet suggéré : `KayPic-Auth`
+
+### **Étape 2 : Activer l'API Google+ API**
+
+1. Dans le menu, allez à **APIs & Services** > **Library**
+2. Recherchez "Google+ API"
+3. Cliquez sur **Enable**
+
+### **Étape 3 : Configurer l'écran de consentement OAuth**
+
+1. Allez à **APIs & Services** > **OAuth consent screen**
+2. Sélectionnez **External** (pour tester avec n'importe quel compte Google)
+3. Remplissez les informations :
+   - **App name** : KayPic
+   - **User support email** : votre email
+   - **Developer contact information** : votre email
+4. **Scopes** : Ajoutez
+   - `...auth/userinfo.email`
+   - `...auth/userinfo.profile`
+5. **Test users** : Ajoutez vos emails de test
+6. Cliquez sur **Save and Continue**
+
+### **Étape 4 : Créer les credentials OAuth 2.0**
+
+1. Allez à **APIs & Services** > **Credentials**
+2. Cliquez sur **+ CREATE CREDENTIALS** > **OAuth client ID**
+3. Type d'application : **Web application**
+4. Nom : `KayPic Web Client`
+5. **Authorized JavaScript origins** :
+   ```
+   https://localhost:7001
+   http://localhost:5000
+   ```
+6. **Authorized redirect URIs** :
+   ```
+   https://localhost:7001/signin-google
+   http://localhost:5000/signin-google
+   ```
+7. Cliquez sur **CREATE**
+8. **IMPORTANT** : Copiez le **Client ID** et **Client secret**
+
+### **Étape 5 : Configurer les User Secrets**
+
+1. Ouvrez un terminal dans le dossier `KayPic/`
+
+2. Initialisez les User Secrets :
+   ```bash
+   dotnet user-secrets init
+   ```
+
+3. Ajoutez le Client ID Google :
+   ```bash
+   dotnet user-secrets set "Authentication:Google:ClientId" "VOTRE_CLIENT_ID_ICI"
+   ```
+
+4. Ajoutez le Client Secret Google :
+   ```bash
+   dotnet user-secrets set "Authentication:Google:ClientSecret" "VOTRE_CLIENT_SECRET_ICI"
+   ```
+
+5. Vérifiez les secrets :
+   ```bash
+   dotnet user-secrets list
+   ```
+
+   Vous devriez voir :
+   ```
+   Authentication:Google:ClientId = 123456789...
+   Authentication:Google:ClientSecret = GOCSPX-...
+   ```
+
+---
+
+## ?? Tester l'authentification Google
+
+### **1. Lancer l'application**
+```bash
+cd KayPic
+dotnet run
+```
+
+### **2. Accéder à la page de connexion**
+```
+https://localhost:7001/Identity/Account/Login
+ou
+http://localhost:5000/Identity/Account/Login
+```
+
+### **3. Tester la connexion Google**
+1. Cliquez sur le bouton **"Se connecter avec Google"**
+2. Sélectionnez un compte Google
+3. Autorisez l'accès à KayPic
+4. Vous serez redirigé vers ExternalLogin
+5. Complétez votre profil (type de compte, etc.)
+6. Cliquez sur "S'inscrire"
+
+---
+
+## ?? Tester la confirmation par email
+
+### **Option 1 : Avec SendGrid (Production)**
+
+1. Créez un compte gratuit sur [SendGrid](https://sendgrid.com/)
+2. Créez une API Key
+3. Ajoutez-la dans User Secrets :
+   ```bash
+   dotnet user-secrets set "SendGridKey" "VOTRE_API_KEY_SENDGRID"
+   ```
+
+### **Option 2 : Sans SendGrid (Développement)**
+
+Le code actuel est configuré pour **logger les emails en développement** :
+- Les emails ne seront pas envoyés
+- Le contenu sera affiché dans les logs de la console
+- Le lien de confirmation apparaîtra dans les logs
+
+Pour tester manuellement :
+1. Inscrivez-vous avec un compte local
+2. Cherchez dans les logs le lien de confirmation
+3. Copiez-collez le lien dans le navigateur
+4. Votre compte sera confirmé automatiquement
+
+---
+
+## ?? Tester l'authentification à 2 facteurs
+
+1. Connectez-vous avec un compte local
+2. Allez dans **Mon Profil** (Dashboard)
+3. Cliquez sur **Activer l'authentification à deux facteurs**
+4. Scannez le QR Code avec Google Authenticator ou Microsoft Authenticator
+5. Entrez le code à 6 chiffres généré
+6. **Sauvegardez vos codes de récupération** (10 codes)
+7. Déconnectez-vous et reconnectez-vous
+8. Vous devrez maintenant entrer un code 2FA à chaque connexion
+
+---
+
+## ??? Dépannage
+
+### ? Erreur : "Redirect URI mismatch"
+
+**Cause** : L'URI de redirection n'est pas autorisée dans Google Cloud Console
+
+**Solution** :
+1. Vérifiez l'URL exacte dans l'erreur
+2. Ajoutez-la dans Google Cloud Console > Credentials > Authorized redirect URIs
+3. Attendez quelques minutes (cache Google)
+
+### ? Erreur : "Access blocked: This app's request is invalid"
+
+**Cause** : L'écran de consentement OAuth n'est pas complété
+
+**Solution** :
+1. Allez dans Google Cloud Console > OAuth consent screen
+2. Complétez toutes les étapes
+3. Ajoutez votre email dans "Test users"
+
+### ? Les emails ne sont pas envoyés
+
+**Cause** : SendGridKey non configurée
+
+**Solution en développement** :
+- Les emails sont loggés dans la console
+- Cherchez le lien de confirmation dans les logs
+
+**Solution en production** :
+- Configurez SendGrid API Key dans User Secrets
+
+### ? Erreur 2FA : "Invalid code"
+
+**Cause** : L'horloge de votre appareil n'est pas synchronisée
+
+**Solution** :
+1. Vérifiez que l'heure de votre téléphone est synchronisée automatiquement
+2. Dans Google Authenticator : Settings > Time correction for codes > Sync now
+
+---
+
+## ?? Fichiers modifiés/créés
+
+| Fichier | Modification |
+|---------|--------------|
+| `Program.cs` | ? Configuration Identity, 2FA, Google OAuth |
+| `appsettings.json` | ? Structure Authentication:Google |
+| `KayPic.csproj` | ? Package Google Auth 9.0.0 |
+| `Account/ConfirmEmail.cshtml` | ? UI améliorée avec auto-login |
+| `Account/ConfirmEmail.cshtml.cs` | ? Auto-login après confirmation |
+| `Account/Login.cshtml` | ? Bouton Google + UI améliorée |
+| `Account/Register.cshtml` | ? Bouton Google + design responsive |
+
+---
+
+## ?? Liens utiles
+
+- [Google Cloud Console](https://console.cloud.google.com/)
+- [SendGrid](https://sendgrid.com/)
+- [Google Authenticator (Android)](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2)
+- [Google Authenticator (iOS)](https://apps.apple.com/app/google-authenticator/id388497605)
+- [Microsoft Authenticator](https://www.microsoft.com/authenticator)
+
+---
+
+## ?? Checklist de validation
+
+### Confirmation par email
+- [ ] Créer un compte local
+- [ ] Vérifier le lien de confirmation dans les logs
+- [ ] Cliquer sur le lien
+- [ ] Vérifier l'auto-login après confirmation
+
+### Authentification à 2 facteurs
+- [ ] Activer 2FA dans le profil
+- [ ] Scanner le QR Code avec une app d'authentification
+- [ ] Sauvegarder les codes de récupération
+- [ ] Se déconnecter et se reconnecter
+- [ ] Entrer le code 2FA
+
+### Google OAuth
+- [ ] Configurer Google Cloud Console
+- [ ] Ajouter les User Secrets
+- [ ] Cliquer sur "Se connecter avec Google"
+- [ ] Compléter le profil
+- [ ] Vérifier l'inscription réussie
+
+---
+
+## ? Tout est prêt !
+
+Le code est implémenté et compilé avec succès. Il ne reste plus qu'à :
+1. Créer un projet Google Cloud
+2. Copier les credentials dans User Secrets
+3. Tester les 3 fonctionnalités
+
+**Build réussie** ?  
+**Prêt pour le développement** ??

@@ -1,0 +1,104 @@
+@model KayPic.Models.Match
+@{
+    ViewData["Title"] = "Modifier le Match";
+    var teams = ViewBag.Teams as List<KayPic.Models.TeamSeason>;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil"></i> Modifier le Match
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            @TempData["Error"]
+                        </div>
+                    }
+
+                    <form asp-action="Edit" asp-route-id="@Model.match_id" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Équipes (non modifiables une fois créées) -->
+                        <div class="alert alert-info">
+                            <strong>Équipe Domicile :</strong> @Model.HomeTeam.ts_name<br />
+                            <strong>Équipe Visiteur :</strong> @Model.AwayTeam.ts_name
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="matchDate" class="form-label">Date et Heure du Match *</label>
+                                <input type="datetime-local" 
+                                       class="form-control" 
+                                       id="matchDate" 
+                                       name="matchDate" 
+                                       value="@Model.match_date.ToString("yyyy-MM-ddTHH:mm")"
+                                       required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="location" class="form-label">Lieu</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="location" 
+                                       name="location" 
+                                       value="@Model.location"
+                                       placeholder="Ex: Stade Municipal">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="homeScore" class="form-label">Score Domicile</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="homeScore" 
+                                       name="homeScore" 
+                                       value="@Model.home_score"
+                                       min="0"
+                                       placeholder="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="awayScore" class="form-label">Score Visiteur</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="awayScore" 
+                                       name="awayScore" 
+                                       value="@Model.away_score"
+                                       min="0"
+                                       placeholder="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="status" class="form-label">Statut *</label>
+                                <select class="form-select" id="status" name="status" required>
+                                    <option value="0" selected="@(Model.status == KayPic.Models.MatchStatus.scheduled)">Planifié</option>
+                                    <option value="1" selected="@(Model.status == KayPic.Models.MatchStatus.ongoing)">En cours</option>
+                                    <option value="2" selected="@(Model.status == KayPic.Models.MatchStatus.completed)">Terminé</option>
+                                    <option value="3" selected="@(Model.status == KayPic.Models.MatchStatus.cancelled)">Annulé</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Note :</strong> Assurez-vous que le statut correspond à l'état réel du match. Si vous ajoutez un score, changez le statut à "Terminé".
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-circle"></i> Sauvegarder
+                            </button>
+                            <a asp-action="Details" asp-route-id="@Model.match_id" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

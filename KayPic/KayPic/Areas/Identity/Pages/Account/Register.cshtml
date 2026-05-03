@@ -1,0 +1,233 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0 text-center"><i class="bi bi-person-plus"></i> @ViewData["Title"]</h1>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Inscription classique -->
+                        <div class="col-md-8 border-end">
+                            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                                <h2 class="h5 mb-3"><i class="bi bi-person-circle"></i> Inscription locale</h2>
+                                <hr />
+                                <div asp-validation-summary="ModelOnly" class="text-danger alert alert-danger" role="alert"></div>
+                                
+                                <!-- Type de compte -->
+                                <div class="alert alert-info mb-3" role="alert">
+                                    <h6 class="alert-heading"><i class="bi bi-info-circle"></i> Quel type de compte souhaitez-vous créer ?</h6>
+                                    <small>Cette information déterminera vos permissions et fonctionnalités disponibles.</small>
+                                </div>
+                                
+                                <div class="form-floating mb-3">
+                                    <select asp-for="Input.Category" class="form-select" required>
+                                        <option value="">-- Sélectionner un type de compte * --</option>
+                                        <option value="player"><i class="bi bi-person"></i> Joueur/Joueuse - Je participe aux activités sportives</option>
+                                        <option value="parent"><i class="bi bi-people-fill"></i> Parent - Je suis parent d'un joueur</option>
+                                        <option value="teammanager"><i class="bi bi-briefcase"></i> Gestionnaire d'équipe - Je gère une équipe ou une organisation</option>
+                                    </select>
+                                    <label asp-for="Input.Category">Type de compte *</label>
+                                    <span asp-validation-for="Input.Category" class="text-danger"></span>
+                                </div>
+
+                                <!-- Informations de base -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" aria-required="true" placeholder="Prénom" />
+                                            <label asp-for="Input.FirstName">Prénom *</label>
+                                            <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" aria-required="true" placeholder="Nom" />
+                                            <label asp-for="Input.LastName">Nom de famille *</label>
+                                            <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Email et téléphone -->
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.Email" class="form-control" autocomplete="email" aria-required="true" placeholder="nom@exemple.com" />
+                                    <label asp-for="Input.Email">Courriel *</label>
+                                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" placeholder="(123) 456-7890" />
+                                    <label asp-for="Input.PhoneNumber">Téléphone (optionnel)</label>
+                                    <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+                                </div>
+
+                                <!-- Date de naissance -->
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.DateOfBirth" class="form-control" type="date" placeholder="Date de naissance" />
+                                    <label asp-for="Input.DateOfBirth">Date de naissance (optionnel)</label>
+                                    <span asp-validation-for="Input.DateOfBirth" class="text-danger"></span>
+                                    <small class="form-text text-muted">Utile pour déterminer les catégories d'âge.</small>
+                                </div>
+
+                                <!-- Mot de passe -->
+                                <h3 class="h6 mt-3 mb-2"><i class="bi bi-shield-lock"></i> Sécurité</h3>
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Mot de passe" />
+                                    <label asp-for="Input.Password">Mot de passe *</label>
+                                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                                </div>
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Confirmer" />
+                                    <label asp-for="Input.ConfirmPassword">Confirmer le mot de passe *</label>
+                                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                                </div>
+
+                                <!-- Adresse (optionnelle) - Réduit -->
+                                <details class="mb-3">
+                                    <summary class="btn btn-sm btn-outline-secondary"><i class="bi bi-geo-alt"></i> Adresse (optionnel)</summary>
+                                    <div class="mt-2">
+                                        <div class="form-floating mb-2">
+                                            <input asp-for="Input.Address" class="form-control" autocomplete="street-address" placeholder="Adresse" />
+                                            <label asp-for="Input.Address">Adresse</label>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-floating mb-2">
+                                                    <input asp-for="Input.City" class="form-control" autocomplete="address-level2" placeholder="Ville" />
+                                                    <label asp-for="Input.City">Ville</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating mb-2">
+                                                    <input asp-for="Input.PostalCode" class="form-control" autocomplete="postal-code" placeholder="Code postal" />
+                                                    <label asp-for="Input.PostalCode">Code postal</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </details>
+
+                                <!-- Contact d'urgence - Réduit -->
+                                <details class="mb-3">
+                                    <summary class="btn btn-sm btn-outline-danger"><i class="bi bi-exclamation-triangle"></i> Contact d'urgence (optionnel)</summary>
+                                    <div class="mt-2">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-floating mb-2">
+                                                    <input asp-for="Input.EmergencyContactName" class="form-control" placeholder="Nom" />
+                                                    <label asp-for="Input.EmergencyContactName">Nom du contact</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating mb-2">
+                                                    <input asp-for="Input.EmergencyContactPhone" class="form-control" autocomplete="tel" placeholder="Téléphone" />
+                                                    <label asp-for="Input.EmergencyContactPhone">Téléphone du contact</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </details>
+
+                                <!-- Champs spécifiques pour les joueurs -->
+                                <div id="playerFields" style="display: none;">
+                                    <h3 class="h6 mt-3 mb-2"><i class="bi bi-people"></i> Informations du tuteur légal (pour les joueurs mineurs)</h3>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-floating mb-2">
+                                                <input asp-for="Input.GuardianFirstName" class="form-control" placeholder="Prénom du tuteur" />
+                                                <label asp-for="Input.GuardianFirstName">Prénom du tuteur</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating mb-2">
+                                                <input asp-for="Input.GuardianLastName" class="form-control" placeholder="Nom du tuteur" />
+                                                <label asp-for="Input.GuardianLastName">Nom de famille du tuteur</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-floating mb-3">
+                                        <input asp-for="Input.GuardianEmail" class="form-control" type="email" placeholder="Courriel du tuteur" />
+                                        <label asp-for="Input.GuardianEmail">Courriel du tuteur</label>
+                                    </div>
+                                </div>
+
+                                <!-- Langue préférée -->
+                                <div class="form-floating mb-3">
+                                    <select asp-for="Input.PreferredLanguage" class="form-select">
+                                        <option value="">Sélectionner une langue</option>
+                                        <option value="fr-CA">Français</option>
+                                        <option value="en-CA">English</option>
+                                    </select>
+                                    <label asp-for="Input.PreferredLanguage">Langue préférée (optionnel)</label>
+                                </div>
+
+                                <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">
+                                    <i class="bi bi-person-plus"></i> S'inscrire
+                                </button>
+                                
+                                <p class="mt-3 text-center">
+                                    <small class="text-muted">Les champs marqués d'un astérisque (*) sont obligatoires.</small>
+                                </p>
+                            </form>
+                        </div>
+
+                        <!-- Inscription Google -->
+                        <div class="col-md-4">
+                            <section>
+                                <h2 class="h5 mb-3"><i class="bi bi-globe"></i> Inscription rapide</h2>
+                                <hr />
+                                @{
+                                    if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                                    {
+                                        <div class="alert alert-info">
+                                            <small><i class="bi bi-info-circle"></i> Aucun service d'authentification externe configuré.</small>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="mb-3">Inscrivez-vous rapidement avec un compte existant.</p>
+                                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                                            <div class="d-grid gap-2">
+                                                @foreach (var provider in Model.ExternalLogins!)
+                                                {
+                                                    <button type="submit" class="btn btn-outline-danger btn-lg" name="provider" value="@provider.Name" title="S'inscrire avec @provider.DisplayName">
+                                                        <i class="bi bi-google"></i> S'inscrire avec @provider.DisplayName
+                                                    </button>
+                                                }
+                                            </div>
+                                        </form>
+                                        <div class="alert alert-warning mt-3">
+                                            <small><i class="bi bi-exclamation-triangle"></i> Après l'inscription Google, vous devrez compléter votre profil.</small>
+                                        </div>
+                                    }
+                                }
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Afficher/masquer les champs spécifiques aux joueurs
+        document.getElementById('Input_Category').addEventListener('change', function() {
+            const playerFields = document.getElementById('playerFields');
+            if (this.value === 'player') {
+                playerFields.style.display = 'block';
+            } else {
+                playerFields.style.display = 'none';
+            }
+        });
+    </script>
+}

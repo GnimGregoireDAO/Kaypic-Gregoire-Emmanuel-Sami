@@ -1,0 +1,117 @@
+@model KayPic.Models.Match
+@{
+    ViewData["Title"] = "Détails du Match";
+    var currentUser = ViewBag.CurrentUser as KayPic.Models.Persona;
+    var isManager = currentUser != null && currentUser.Category == KayPic.Models.PersonaCategory.teammanager;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-trophy"></i> Détails du Match
+                        </h4>
+                        <span class="badge bg-light text-dark">
+                            @Model.status switch
+                            {
+                                KayPic.Models.MatchStatus.scheduled => "Planifié",
+                                KayPic.Models.MatchStatus.ongoing => "En cours",
+                                KayPic.Models.MatchStatus.completed => "Terminé",
+                                KayPic.Models.MatchStatus.cancelled => "Annulé",
+                                _ => "Inconnu"
+                            }
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Score / VS -->
+                    <div class="row text-center mb-4">
+                        <div class="col-md-5">
+                            <h2 class="mb-3">@Model.HomeTeam.ts_name</h2>
+                            @if (Model.home_score.HasValue)
+                            {
+                                <h1 class="display-3 text-primary">@Model.home_score</h1>
+                            }
+                            else
+                            {
+                                <h1 class="display-3 text-muted">-</h1>
+                            }
+                            <p class="text-muted">Domicile</p>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-center justify-content-center">
+                            <h2 class="mb-0">VS</h2>
+                        </div>
+                        <div class="col-md-5">
+                            <h2 class="mb-3">@Model.AwayTeam.ts_name</h2>
+                            @if (Model.away_score.HasValue)
+                            {
+                                <h1 class="display-3 text-danger">@Model.away_score</h1>
+                            }
+                            else
+                            {
+                                <h1 class="display-3 text-muted">-</h1>
+                            }
+                            <p class="text-muted">Visiteur</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Informations du match -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-calendar3"></i> Date et Heure</h5>
+                            <p class="lead">@Model.match_date.ToString("dddd dd MMMM yyyy à HH:mm", new System.Globalization.CultureInfo("fr-CA"))</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-geo-alt"></i> Lieu</h5>
+                            <p class="lead">@(string.IsNullOrEmpty(Model.location) ? "Non spécifié" : Model.location)</p>
+                        </div>
+                    </div>
+
+                    @if (Model.status == KayPic.Models.MatchStatus.completed && Model.home_score.HasValue && Model.away_score.HasValue)
+                    {
+                        <div class="alert alert-success mt-4">
+                            <h5 class="alert-heading">Résultat Final</h5>
+                            @if (Model.home_score > Model.away_score)
+                            {
+                                <p class="mb-0">?? <strong>@Model.HomeTeam.ts_name</strong> a gagné @Model.home_score - @Model.away_score</p>
+                            }
+                            else if (Model.away_score > Model.home_score)
+                            {
+                                <p class="mb-0">?? <strong>@Model.AwayTeam.ts_name</strong> a gagné @Model.away_score - @Model.home_score</p>
+                            }
+                            else
+                            {
+                                <p class="mb-0">?? Match nul @Model.home_score - @Model.away_score</p>
+                            }
+                        </div>
+                    }
+
+                    <!-- Actions -->
+                    <div class="mt-4 d-flex gap-2 justify-content-center">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Retour aux matchs
+                        </a>
+                        @if (isManager)
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.match_id" class="btn btn-warning">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@Model.match_id" method="post" class="d-inline" 
+                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce match ?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

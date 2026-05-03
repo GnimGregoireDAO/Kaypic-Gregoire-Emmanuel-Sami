@@ -1,0 +1,167 @@
+@model List<KayPic.Models.MessagingPersona>
+@{
+    ViewData["Title"] = "Gestion des Membres";
+    var teamSeason = ViewBag.TeamSeason as KayPic.Models.TeamSeason;
+}
+
+<div class="container mt-4">
+    <div class="mb-4">
+        <h2>
+            <i class="bi bi-people"></i> Membres de @teamSeason.ts_name
+        </h2>
+        <p class="text-muted">Clé de chat: <code>@teamSeason.ts_chat_key</code></p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- Formulaire d'ajout de membre -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-plus"></i> Ajouter un Membre
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddMember" method="post">
+                        <input type="hidden" name="teamSeasonId" value="@teamSeason.ts_id" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Prénom *</label>
+                            <input type="text" name="firstName" class="form-control" required placeholder="Jean">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nom *</label>
+                            <input type="text" name="lastName" class="form-control" required placeholder="Dupont">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" name="email" class="form-control" required placeholder="jean.dupont@email.com">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Catégorie *</label>
+                            <select name="category" class="form-select" required>
+                                <option value="">-- Sélectionner --</option>
+                                <option value="0">?? Joueur</option>
+                                <option value="1">??????????? Parent</option>
+                                <option value="2">?? Gestionnaire</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-circle"></i> Ajouter
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <a asp-action="Chat" asp-route-id="@teamSeason.ts_id" class="btn btn-success">
+                    <i class="bi bi-chat-dots"></i> Accéder au Chat
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour aux équipes
+                </a>
+            </div>
+        </div>
+
+        <!-- Liste des membres -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Liste des Membres (@Model.Count)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Email</th>
+                                        <th>Catégorie</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var member in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@member.mp_fname @member.mp_lname</strong>
+                                            </td>
+                                            <td>@member.mp_email</td>
+                                            <td>
+                                                @switch (member.mp_category)
+                                                {
+                                                    case KayPic.Models.PersonaCategory.player:
+                                                        <span class="badge bg-primary">?? Joueur</span>
+                                                        break;
+                                                    case KayPic.Models.PersonaCategory.parent:
+                                                        <span class="badge bg-info">??????????? Parent</span>
+                                                        break;
+                                                    case KayPic.Models.PersonaCategory.teammanager:
+                                                        <span class="badge bg-dark">?? Gestionnaire</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (member.mp_status == KayPic.Models.Status.active)
+                                                {
+                                                    <span class="badge bg-success">Actif</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Inactif</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <form asp-action="RemoveMember" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Retirer ce membre ?');">
+                                                    <input type="hidden" name="memberId" value="@member.mp_id" />
+                                                    <input type="hidden" name="teamSeasonId" value="@teamSeason.ts_id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center mb-0">
+                            <i class="bi bi-info-circle"></i>
+                            Aucun membre pour le moment. Ajoutez des membres pour commencer !
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
